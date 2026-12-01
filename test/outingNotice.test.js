@@ -148,6 +148,18 @@ test('includes food restriction guidance and violation handling in the notice', 
   assert.match(content, /음식물 반입 규정을 위반할 경우 해당 음식물 압수, 피켓 봉사 등의 조치가 이루어질 수 있으며, 위반 정도에 따라 학생부에 전달되어 추가 지도가 진행될 수 있습니다\./);
 });
 
+test('includes updated food rule change guidance in the notice', async () => {
+  const fake = createFakeDiscordClient();
+
+  await outingNoticeService.sendOutingNotice(fake.client);
+
+  const content = fake.sentPayloads[0].content;
+  assert.match(content, /## :loudspeaker: 음식물 반입 규정 변경 안내/);
+  assert.match(content, /편의점 간편식은 삼각김밥, 김밥, 샌드위치만 허용하며, 기숙사 반입은 금지합니다\./);
+  assert.match(content, /유제품은 멸균 우유만 허용합니다\./);
+  assert.match(content, /해당 규정은 내일 외출제\(12\/2, 수\)부터 적용됩니다\./);
+});
+
 test('sends the new notice before deleting the previous notice', async () => {
   automationStore.setLatestOutingNoticeMessageId('old-message');
   const fake = createFakeDiscordClient();
