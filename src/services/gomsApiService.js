@@ -52,6 +52,41 @@ async function sendRecruitmentParticipants(discordUserIds) {
   }
 }
 
+const LATE_API_PATH = '/api/v3/internal/late';
+
+function getLateApiUrl() {
+  if (process.env.GOMS_INTERNAL_LATE_API_URL) {
+    return process.env.GOMS_INTERNAL_LATE_API_URL;
+  }
+
+  const { apiUrl } = getGomsApiConfig();
+  return new URL(LATE_API_PATH, apiUrl).toString();
+}
+
+async function fetchLateStudents(date, httpGet = axios.get) {
+  const { apiSecret } = getGomsApiConfig();
+  const lateApiUrl = getLateApiUrl();
+
+  try {
+    const response = await httpGet(lateApiUrl, {
+      headers: {
+        'X-Internal-Secret': apiSecret,
+      },
+      params: date ? { date } : undefined,
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error('[GOMS_API] Late students API request failed.');
+    console.error('[GOMS_API] status:', error.response?.status || null);
+    console.error('[GOMS_API] message:', error.message);
+
+    throw error;
+  }
+}
+
 module.exports = {
+  fetchLateStudents,
+  getLateApiUrl,
   sendRecruitmentParticipants,
 };
