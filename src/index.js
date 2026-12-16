@@ -4,6 +4,7 @@ const { Client } = require('discord.js');
 const discordConfig = require('./config/discord');
 const { startRecruitmentCron } = require('./cron/recruitmentCron');
 const { startOutingNoticeCron } = require('./cron/outingNoticeCron');
+const { startLateNoticeCron } = require('./cron/lateNoticeCron');
 const discordService = require('./services/discordService');
 const { handleRecruitmentCommand } = require('./services/commandService');
 
@@ -15,6 +16,7 @@ client.once('clientReady', (readyClient) => {
   try {
     startRecruitmentCron(readyClient);
     startOutingNoticeCron(readyClient);
+    startLateNoticeCron(readyClient);
   } catch (error) {
     console.error('[CRON] Failed to register cron jobs:', error);
   }
